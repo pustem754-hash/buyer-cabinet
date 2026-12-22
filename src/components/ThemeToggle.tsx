@@ -17,7 +17,7 @@ export function ThemeToggle() {
     document.documentElement.dataset.theme = next
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', PAGE_COLOR[next])
     try {
-      localStorage.setItem('theme', next)
+      localStorage.setItem('buyer-cabinet-theme', next)
     } catch {
       // Хранилище запрещено в браузере: тема поменяется до перезагрузки.
     }

@@ -1,0 +1,18 @@
+[Unit]
+Description=Buyer cabinet demo
+After=network.target
+
+[Service]
+WorkingDirectory=/var/www/buyer-cabinet
+ExecStart=/snap/node/current/bin/node dist-server/index.js
+Environment=PORT=3210
+Environment=DB_PATH=/var/lib/buyer-cabinet/cabinet.db
+# Отдельный пользователь без прав: пишет только в свою папку с базой.
+DynamicUser=yes
+StateDirectory=buyer-cabinet
+ProtectHome=yes
+MemoryMax=200M
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

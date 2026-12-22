@@ -2,9 +2,8 @@
 
 Прототип страницы заявки для клиента торговой компании. Покупатель видит, что происходит с заявкой, какие товары ему подобрали, сколько это стоит и что нужно сделать.
 
-Демо: https://pustem754-hash.github.io/buyer-cabinet/
-
-В демо на GitHub Pages правила заявки работают прямо в браузере. Серверная часть написана, покрыта тестами и запускается локально вместе со страницей.
+- Приложение с сервером и базой: https://marquisai.ru/demo/buyer-cabinet/
+- Запасная копия без сервера: https://pustem754-hash.github.io/buyer-cabinet/
 
 ## Как смотреть
 
@@ -88,6 +87,7 @@ src/components/       блоки страницы
 server/handler.ts     обработчик API
 server/store.ts       база SQLite
 server/index.ts       рабочий сервер: страница и API
+deploy/               настройки systemd и nginx
 public/               учебный счёт
 ```
 
@@ -107,9 +107,32 @@ npm start        # рабочий сервер на http://127.0.0.1:3000
 
 ## Публикация
 
-Демо размещено на GitHub Pages. После пуша в `main` файл `.github/workflows/pages.yml` запускает тесты, собирает проект с `VITE_STATIC=true` и публикует его.
+### Приложение с сервером
 
-Чтобы повторить у себя:
+Работает на VPS с Ubuntu: Node.js запускает systemd, HTTPS и адрес даёт nginx. Нужны Node.js 22.13+, nginx и домен с сертификатом.
+
+1. Соберите проект и скопируйте его на сервер:
+
+   ```bash
+   npm ci && npm test && npm run build
+   ssh root@SERVER "mkdir -p /var/www/buyer-cabinet"
+   scp -r dist dist-server public package.json deploy root@SERVER:/var/www/buyer-cabinet/
+   ```
+
+2. На сервере проверьте путь к Node.js в `deploy/buyer-cabinet.service` и запустите службу:
+
+   ```bash
+   cp /var/www/buyer-cabinet/deploy/buyer-cabinet.service /etc/systemd/system/
+   systemctl daemon-reload && systemctl enable --now buyer-cabinet
+   ```
+
+3. Подключите `deploy/nginx.conf` внутри блока `server` своего сайта, затем выполните `nginx -t && systemctl reload nginx`.
+
+Чтобы обновить приложение, повторите шаг 1 и выполните `systemctl restart buyer-cabinet`. Служба работает под отдельным пользователем без прав, пишет только в папку с базой.
+
+### Запасная копия на GitHub Pages
+
+После пуша в `main` файл `.github/workflows/pages.yml` запускает тесты, собирает проект с `VITE_STATIC=true` и публикует его. Чтобы повторить у себя:
 
 1. Сделайте форк репозитория.
 2. Откройте Settings → Pages и выберите Source: GitHub Actions.
@@ -128,7 +151,8 @@ GitHub Pages отдаёт только статические файлы. С `VI
 
 - Данные учебные. Заявка одна, входа в аккаунт нет.
 - Счёт один для всех этапов: это приложенный к заданию PDF. В нём написано «не оплачено», поэтому на оплаченных этапах он остаётся исходным счётом, а не подтверждением оплаты.
-- PDF учебный и доступен по прямой ссылке. Настоящие счета так хранить нельзя.
+- На сервере счёт выдаёт только API. В копии на GitHub Pages и в репозитории учебный PDF открыт, настоящие счета так хранить нельзя.
+- SQLite в Node.js пока помечена как экспериментальная. Для рабочей системы нужен PostgreSQL.
 
 ## Использование AI
 
