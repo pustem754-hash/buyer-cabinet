@@ -8,7 +8,7 @@ export interface OrderApi {
   setDemoStage: (stage: StageId) => Promise<OrderView>
 }
 
-const BASE = `/api/orders/${order.number}`
+const BASE = `api/orders/${order.number}`
 
 async function send(path: string, method = 'GET', body?: unknown): Promise<OrderView> {
   const response = await fetch(`${BASE}${path}`, {

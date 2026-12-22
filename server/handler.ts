@@ -1,16 +1,22 @@
+import { randomUUID } from 'node:crypto'
+import { readFile } from 'node:fs/promises'
 import { order } from '../src/domain/order.js'
-import { STAGES, decide, getStage, parseStage, type StageId } from '../src/domain/stages.js'
+import { DEFAULT_STAGE, STAGES, decide, getStage, type StageId } from '../src/domain/stages.js'
 import { buildView } from '../src/domain/view.js'
+import type { Actor, Store } from './store.js'
 
-const COOKIE = 'demo_stage'
+const COOKIE = 'visitor'
+const VISITOR_ID = /^[0-9a-f-]{36}$/
 const BASE = `/api/orders/${order.number}`
+// Адрес для браузера относительный, чтобы приложение работало и в подпапке сайта.
+const INVOICE_URL = `api/orders/${order.number}/invoice`
 
-function readStage(request: Request): StageId {
+function readVisitorId(request: Request): string | null {
   const pair = (request.headers.get('cookie') ?? '')
     .split(';')
     .map((part) => part.trim().split('='))
     .find(([name]) => name === COOKIE)
-  return parseStage(pair?.[1] ?? null)
+  return pair && VISITOR_ID.test(pair[1] ?? '') ? pair[1] : null
 }
 
 function json(body: unknown, status = 200, headers: Record<string, string> = {}): Response {
@@ -24,51 +30,66 @@ function fail(status: number, message: string): Response {
   return json({ error: message }, status)
 }
 
-/** Отдаёт заявку на новом этапе и запоминает этап у этого посетителя. */
-function saveStage(request: Request, stageId: StageId): Response {
-  const secure = new URL(request.url).protocol === 'https:' ? '; Secure' : ''
-  return json(buildView(stageId, `${BASE}/invoice`), 200, {
-    'set-cookie': `${COOKIE}=${stageId}; Path=/api; HttpOnly; SameSite=Lax; Max-Age=86400${secure}`,
-  })
-}
-
 async function readRequestedStage(request: Request): Promise<StageId | null> {
   const body: unknown = await request.json().catch(() => null)
   const value = typeof body === 'object' && body !== null && 'stage' in body ? body.stage : null
   return STAGES.find((stage) => stage.id === value)?.id ?? null
 }
 
-export async function handle(request: Request): Promise<Response> {
-  const { pathname } = new URL(request.url)
-  if (pathname !== BASE && !pathname.startsWith(`${BASE}/`)) return fail(404, 'Заявка не найдена')
+async function sendInvoice(): Promise<Response> {
+  return new Response(await readFile(`public/${order.invoice.filename}`), {
+    headers: {
+      'content-type': 'application/pdf',
+      'content-disposition': `attachment; filename="schet-${order.invoice.number}.pdf"`,
+      'cache-control': 'no-store',
+    },
+  })
+}
 
-  const route = `${request.method} ${pathname.slice(BASE.length)}`
-  const current = readStage(request)
+export function createHandler(store: Store) {
+  return async function handle(request: Request): Promise<Response> {
+    const { pathname, protocol } = new URL(request.url)
+    if (pathname !== BASE && !pathname.startsWith(`${BASE}/`)) return fail(404, 'Заявка не найдена')
 
-  switch (route) {
-    case 'GET ':
-      return json(buildView(current, `${BASE}/invoice`))
+    const route = `${request.method} ${pathname.slice(BASE.length)}`
+    const visitorId = readVisitorId(request)
+    const current = visitorId ? store.currentStage(visitorId) : DEFAULT_STAGE
 
-    case 'POST /approve':
-    case 'POST /continue-search': {
-      const next = decide(current, route === 'POST /approve' ? 'approve' : 'continue-search')
-      return next ? saveStage(request, next) : fail(409, 'На этом этапе решение уже не требуется')
-    }
-
-    case 'GET /invoice':
-      if (getStage(current).payment === 'none') return fail(409, 'Счёт ещё не выставлен')
-      return new Response(null, {
-        status: 302,
-        headers: { location: `/${order.invoice.filename}`, 'cache-control': 'no-store' },
+    /** Сохраняет этап в базу и отдаёт заявку уже в новом состоянии. */
+    function saveStage(stage: StageId, actor: Actor): Response {
+      const id = visitorId ?? randomUUID()
+      store.changeStage(id, stage, actor)
+      const secure = protocol === 'https:' ? '; Secure' : ''
+      // Path не указан намеренно: браузер ограничит cookie адресом этой заявки.
+      return json(buildView(stage, INVOICE_URL), 200, {
+        'set-cookie': `${COOKIE}=${id}; HttpOnly; SameSite=Lax; Max-Age=86400${secure}`,
       })
-
-    // Только для демонстрации: в рабочей системе этап меняют сотрудники и оплата.
-    case 'PUT /demo-stage': {
-      const requested = await readRequestedStage(request)
-      return requested ? saveStage(request, requested) : fail(400, 'Неизвестный этап')
     }
 
-    default:
-      return fail(404, 'Такого действия нет')
+    switch (route) {
+      case 'GET ':
+        return json(buildView(current, INVOICE_URL))
+
+      case 'GET /history':
+        return json(visitorId ? store.history(visitorId) : [])
+
+      case 'POST /approve':
+      case 'POST /continue-search': {
+        const next = decide(current, route === 'POST /approve' ? 'approve' : 'continue-search')
+        return next ? saveStage(next, 'buyer') : fail(409, 'На этом этапе решение уже не требуется')
+      }
+
+      case 'GET /invoice':
+        return getStage(current).payment === 'none' ? fail(409, 'Счёт ещё не выставлен') : sendInvoice()
+
+      // Только для демонстрации: в рабочей системе этап меняют сотрудники и оплата.
+      case 'PUT /demo-stage': {
+        const requested = await readRequestedStage(request)
+        return requested ? saveStage(requested, 'demo') : fail(400, 'Неизвестный этап')
+      }
+
+      default:
+        return fail(404, 'Такого действия нет')
+    }
   }
 }

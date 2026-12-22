@@ -4,6 +4,7 @@ import { DemoBar } from './components/DemoBar'
 import { ItemsTable } from './components/ItemsTable'
 import { PayerCard } from './components/PayerCard'
 import { StatusPanel } from './components/StatusPanel'
+import { ThemeToggle } from './components/ThemeToggle'
 import { TotalCard } from './components/TotalCard'
 import { getStage, parseStage, type Decision, type StageId } from './domain/stages'
 import type { OrderView } from './domain/view'
@@ -83,26 +84,28 @@ export function App() {
     <>
       <DemoBar stageId={view.stageId} busy={busy} onChange={(next) => void changeStage(next)} />
       <main aria-busy={busy}>
-        <div className="hero">
-          <div className="hero-inner">
-            <header className="order-head">
+        <div className="top">
+          <header className="order-head">
+            <div>
               <h1>Заявка № {view.number}</h1>
               <p>{view.payer.name}</p>
-            </header>
+            </div>
+            <ThemeToggle />
+          </header>
 
-            {failed && (
-              <p className="alert" role="alert">
-                Не удалось сохранить изменение. Заявка осталась на прежнем этапе, попробуйте ещё раз.
-              </p>
-            )}
+          {failed && (
+            <p className="alert" role="alert">
+              Не удалось сохранить изменение. Заявка осталась на прежнем этапе, попробуйте ещё раз.
+            </p>
+          )}
 
-            <StatusPanel
-              stage={stage}
-              busy={busy}
-              headingRef={statusRef}
-              onDecide={(decision) => void decide(decision)}
-            />
-          </div>
+          <StatusPanel
+            stage={stage}
+            invoice={view.invoice}
+            busy={busy}
+            headingRef={statusRef}
+            onDecide={(decision) => void decide(decision)}
+          />
         </div>
 
         <div className="page columns">

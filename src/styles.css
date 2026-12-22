@@ -7,20 +7,49 @@
 
 /* Акцент взят от самих товаров: наружные канализационные трубы ПВХ оранжево-рыжие. */
 :root {
+  color-scheme: light;
+  --page: #eef2f0;
+  --surface: #ffffff;
+  --surface-missing: #f6f8f7;
+  --demo: #dbe3e0;
   --ink: #17211f;
   --ink-soft: #52605c;
-  --line: #d8dfdc;
-  --page: #eff3f1;
-  --surface: #ffffff;
-  --pipe: #bc4e17;
-  --pipe-dark: #97390b;
-  --pipe-tint: #fbeee6;
-  --on-dark-soft: #a9b8b3;
-  /* Объём трубы: блик сверху, тень снизу */
-  --pipe-body: linear-gradient(#e8854f, #f4ab80 22%, #d9692f 50%, #a8430f);
-  --pipe-empty: linear-gradient(#33423e, #44554f 22%, #2c3a36 50%, #212d2a);
+  --line: #dde4e1;
+  --control-line: #83918c;
+  --accent: #bc4e17;
+  --accent-hover: #97390b;
+  --on-accent: #ffffff;
+  --accent-text: #a03f0e;
+  --tint: #ffe4d3;
   --done: #1c6b4c;
-  --radius: 12px;
+  /* Пустая труба: край, блик, тело, тень */
+  --empty-1: #cfd9d5;
+  --empty-2: #f4f7f6;
+  --empty-3: #d3dcd8;
+  --empty-4: #b4c1bc;
+  --radius: 24px;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --page: #0f1615;
+  --surface: #1a2422;
+  --surface-missing: #151e1c;
+  --demo: #1a2422;
+  --ink: #eef4f1;
+  --ink-soft: #a5b5b0;
+  --line: #2e3b38;
+  --control-line: #71817c;
+  --accent: #f08a52;
+  --accent-hover: #f7a679;
+  --on-accent: #1f1008;
+  --accent-text: #f7ab83;
+  --tint: #43291c;
+  --done: #7fd3ae;
+  --empty-1: #33423e;
+  --empty-2: #4a5c56;
+  --empty-3: #2c3a36;
+  --empty-4: #212d2a;
 }
 
 *,
@@ -52,14 +81,9 @@ ol {
   list-style: none;
 }
 
-h1 {
-  font-size: 1.25rem;
-  font-weight: 600;
-  line-height: 1.3;
-}
-
+h1,
 h2 {
-  font-size: 1.125rem;
+  font-size: 1.25rem;
   font-weight: 600;
   line-height: 1.3;
 }
@@ -71,8 +95,8 @@ h3 {
 }
 
 :focus-visible {
-  outline: 3px solid var(--pipe);
-  outline-offset: 2px;
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
 }
 
 #status-title:focus {
@@ -96,7 +120,7 @@ h3 {
 
 /* Полоса демонстрации */
 .demo {
-  background: #dbe3e0;
+  background: var(--demo);
   font-size: 0.875rem;
 }
 
@@ -111,10 +135,10 @@ h3 {
 
 .demo select,
 .demo button {
-  min-height: 40px;
-  padding: 0 12px;
-  border: 1px solid #83918c;
-  border-radius: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--control-line);
+  border-radius: 22px;
   background: var(--surface);
   color: var(--ink);
   font: inherit;
@@ -126,13 +150,8 @@ h3 {
   border-color: var(--ink);
 }
 
-/* Тёмный верх: заявка, статус и труба этапов */
-.hero {
-  background: var(--ink);
-  color: #fff;
-}
-
-.hero-inner {
+/* Верх: заявка, статус и труба этапов */
+.top {
   display: grid;
   gap: 40px;
   max-width: 1280px;
@@ -140,28 +159,27 @@ h3 {
   padding: 24px 24px 40px;
 }
 
-.hero :focus-visible {
-  outline-color: #f3a47a;
-}
-
 .page {
   display: grid;
   gap: 24px;
   max-width: 1280px;
   margin: 0 auto;
-  padding: 24px 24px 64px;
+  padding: 0 24px 64px;
+}
+
+main.page {
+  padding-top: 24px;
 }
 
 .order-head {
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
-  gap: 4px 24px;
+  gap: 16px;
 }
 
 .order-head p {
-  color: var(--on-dark-soft);
+  color: var(--ink-soft);
 }
 
 .items,
@@ -170,11 +188,16 @@ h3 {
   background: var(--surface);
 }
 
+.card {
+  padding: 24px;
+}
+
 /* Статус */
 .status-main {
   display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-  gap: 24px 48px;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 32px 48px;
 }
 
 .status h2 {
@@ -187,54 +210,62 @@ h3 {
 
 .status-now {
   max-width: 52ch;
-  margin-top: 12px;
+  margin-top: 16px;
   font-size: 1.125rem;
 }
 
-.status-facts {
-  display: grid;
-  align-content: start;
-  gap: 16px;
+.status-next {
+  max-width: 58ch;
+  margin-top: 12px;
+  color: var(--ink-soft);
 }
 
-.status-facts dt {
-  color: var(--on-dark-soft);
-  font-size: 0.875rem;
+.status-next strong {
+  color: var(--ink);
+  font-weight: 600;
 }
 
-.status-facts dd {
-  font-weight: 500;
+/* Что нужно от покупателя */
+.task h3 {
+  color: var(--ink);
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.25;
 }
 
-.status[data-action='true'] .status-facts div:last-child {
-  padding: 12px 16px;
-  border-radius: 8px;
-  background: var(--pipe-tint);
+.task p {
+  margin-top: 6px;
+  color: var(--ink-soft);
+}
+
+.task[data-action='true'] {
+  background: var(--tint);
+}
+
+.task[data-action='true'] p {
   color: var(--ink);
 }
 
-.status[data-action='true'] .status-facts div:last-child dt {
-  color: var(--pipe-dark);
-}
-
-.status-actions {
-  display: flex;
-  flex-wrap: wrap;
-  grid-column: 1 / -1;
-  gap: 12px;
+.task-actions {
+  display: grid;
+  gap: 10px;
+  margin-top: 20px;
 }
 
 /* Шкала этапов: труба, которая заполняется слева направо */
 .pipe {
+  --along: to bottom;
+  --empty: linear-gradient(var(--along), var(--empty-1), var(--empty-2) 22%, var(--empty-3) 50%, var(--empty-4));
+  --full: linear-gradient(var(--along), #e8854f, #f6b38b 22%, #dd6d32 50%, #a8430f);
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
-  margin-top: 48px;
+  margin-top: 40px;
 }
 
 .pipe li {
   position: relative;
   padding-top: 52px;
-  color: var(--on-dark-soft);
+  color: var(--ink-soft);
 }
 
 /* Пустая труба и раструб на стыке */
@@ -242,10 +273,11 @@ h3 {
 .pipe-joint {
   position: absolute;
   content: '';
-  background: var(--pipe-empty);
+  background: var(--empty);
 }
 
-.pipe li::before {
+.pipe li::before,
+.pipe-fill {
   top: 6px;
   right: 0;
   left: 0;
@@ -258,47 +290,37 @@ h3 {
   z-index: 1;
   width: 18px;
   height: 40px;
-  border-radius: 3px;
+  border-radius: 4px;
 }
 
 /* Заполнение едет слева направо */
 .pipe-fill {
   position: absolute;
-  top: 6px;
-  right: 0;
-  left: 0;
-  height: 28px;
-  background: var(--pipe-body);
+  background: var(--full);
   clip-path: inset(0 100% 0 0);
   transition: clip-path 600ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.pipe li[data-state='done'] .pipe-fill {
-  clip-path: inset(0);
 }
 
 .pipe li[data-state='current'] .pipe-fill {
   clip-path: inset(0 50% 0 0);
 }
 
-.pipe li[data-state='done'] .pipe-joint {
-  background: var(--pipe-body);
-}
-
+.pipe li[data-state='done'] .pipe-fill,
 .pipe li:last-child[data-state='current'] .pipe-fill {
   clip-path: inset(0);
 }
 
+.pipe li[data-state='done'] .pipe-joint,
 .pipe li:last-child[data-state='current'] .pipe-joint {
-  background: var(--pipe-body);
+  background: var(--full);
 }
 
 .pipe li[data-state='done'] {
-  color: #fff;
+  color: var(--ink);
 }
 
 .pipe li[data-state='current'] {
-  color: #f7b28b;
+  color: var(--accent-text);
   font-weight: 700;
 }
 
@@ -308,10 +330,10 @@ h3 {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 48px;
-  padding: 10px 20px;
-  border: 1px solid #a9b5b1;
-  border-radius: 8px;
+  min-height: 52px;
+  padding: 10px 24px;
+  border: 1px solid var(--control-line);
+  border-radius: 26px;
   background: var(--surface);
   color: var(--ink);
   font: inherit;
@@ -319,22 +341,31 @@ h3 {
   text-align: center;
   text-decoration: none;
   cursor: pointer;
-  transition: background-color 150ms ease-out;
+  transition:
+    background-color 150ms ease-out,
+    border-color 150ms ease-out;
 }
 
 .button:hover {
-  background: var(--page);
+  border-color: var(--ink);
 }
 
 .button.primary {
-  border-color: var(--pipe);
-  background: var(--pipe);
-  color: #fff;
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
 }
 
 .button.primary:hover {
-  border-color: var(--pipe-dark);
-  background: var(--pipe-dark);
+  border-color: var(--accent-hover);
+  background: var(--accent-hover);
+}
+
+.theme-toggle {
+  flex: none;
+  min-height: 44px;
+  padding: 8px 18px;
+  font-size: 0.9375rem;
 }
 
 button:disabled {
@@ -347,10 +378,10 @@ button:disabled {
 }
 
 .alert {
-  padding: 12px 16px;
-  border-radius: 8px;
-  background: var(--pipe-tint);
-  color: var(--pipe-dark);
+  padding: 16px 24px;
+  border-radius: var(--radius);
+  background: var(--tint);
+  color: var(--ink);
   font-weight: 500;
 }
 
@@ -366,10 +397,8 @@ button:disabled {
 
 /* Колонки */
 .columns {
-  display: grid;
   grid-template-columns: minmax(0, 1fr) 304px;
   align-items: start;
-  gap: 24px;
 }
 
 .side {
@@ -377,13 +406,9 @@ button:disabled {
   gap: 24px;
 }
 
-.card {
-  padding: 24px;
-}
-
 .total {
   margin: 4px 0 8px;
-  font-size: 2rem;
+  font-size: 2.25rem;
   font-weight: 700;
   line-height: 1.2;
   letter-spacing: -0.02em;
@@ -402,7 +427,7 @@ button:disabled {
 }
 
 .payment[data-payment='due'] .payment-label {
-  color: var(--pipe-dark);
+  color: var(--accent-text);
 }
 
 .payment[data-payment='paid'] .payment-label {
@@ -415,7 +440,7 @@ button:disabled {
 
 .invoice .button {
   width: 100%;
-  margin-bottom: 8px;
+  margin-bottom: 12px;
 }
 
 .payer-name {
@@ -444,6 +469,10 @@ button:disabled {
 }
 
 /* Товары */
+.items {
+  overflow: hidden;
+}
+
 .items-head {
   display: flex;
   flex-wrap: wrap;
@@ -505,7 +534,6 @@ td strong {
 
 /* Рисунок детали */
 .part {
-  flex: none;
   width: 48px;
   height: 48px;
   fill: none;
@@ -518,12 +546,12 @@ td strong {
 }
 
 .part-fill {
-  stroke: #d9692f;
+  stroke: #dd6d32;
   stroke-width: 11;
 }
 
 .part-shine {
-  stroke: #f4ab80;
+  stroke: #f6b38b;
   stroke-width: 3;
   transform: translateY(-2px);
 }
@@ -538,11 +566,11 @@ td strong {
 }
 
 .part[data-found='false'] .part-edge {
-  stroke: #a3b0ab;
+  stroke: var(--control-line);
 }
 
 .part[data-found='false'] .part-fill {
-  stroke: #eef2f0;
+  stroke: var(--surface-missing);
 }
 
 .part[data-found='false'] .part-shine {
@@ -585,13 +613,9 @@ td.cell-num {
   display: none;
 }
 
-tr[data-state='unavailable'] td,
-tr[data-state='pending'] td {
-  background: #f7f9f8;
-}
-
-.items {
-  overflow: hidden;
+tr[data-state='unavailable'],
+tr[data-state='pending'] {
+  background: var(--surface-missing);
 }
 
 /* Планшет: сумма и счёт поднимаются над товарами */
@@ -605,9 +629,17 @@ tr[data-state='pending'] td {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: start;
   }
+
+  .status-main {
+    gap: 24px 32px;
+  }
+
+  .status h2 {
+    font-size: 2.75rem;
+  }
 }
 
-/* Телефон: строка таблицы становится блоком с подписями */
+/* Телефон: труба идёт вниз, строка таблицы становится блоком с подписями */
 @media (max-width: 760px) {
   .demo-inner {
     display: grid;
@@ -624,14 +656,18 @@ tr[data-state='pending'] td {
     min-width: 0;
   }
 
-  .page {
-    gap: 16px;
-    padding: 16px 12px 40px;
+  .top {
+    gap: 28px;
+    padding: 16px 16px 28px;
   }
 
-  .hero-inner {
-    gap: 24px;
-    padding: 16px 16px 24px;
+  .page {
+    gap: 16px;
+    padding: 0 12px 40px;
+  }
+
+  main.page {
+    padding-top: 16px;
   }
 
   .status-main {
@@ -644,39 +680,62 @@ tr[data-state='pending'] td {
   }
 
   .status-now {
+    margin-top: 12px;
     font-size: 1rem;
   }
 
-  .status-actions .button {
-    width: 100%;
+  /* Остаётся значок, подпись слышна в скринридере */
+  .theme-toggle {
+    position: relative;
+    width: 48px;
+    min-height: 48px;
+    padding: 0;
+  }
+
+  .theme-toggle span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 
   .pipe {
+    --along: to right;
+    grid-template-columns: minmax(0, 1fr);
     margin-top: 28px;
   }
 
-  .pipe-joint {
-    width: 10px;
-  }
-
-  /* Шесть подписей не помещаются: видна текущая, остальные слышны в скринридере. */
   .pipe li {
-    height: 72px;
-    padding: 0;
-    font-size: 0;
+    height: 44px;
+    padding: 6px 0 0 44px;
   }
 
-  .pipe li[data-state='current'] .pipe-label {
-    position: absolute;
-    top: 48px;
+  .pipe li::before,
+  .pipe-fill {
+    top: 0;
+    right: auto;
+    bottom: 0;
+    left: 4px;
+    width: 20px;
+    height: auto;
+  }
+
+  .pipe-joint {
+    top: auto;
+    right: auto;
+    bottom: 0;
     left: 0;
-    font-size: 1rem;
-    white-space: nowrap;
+    width: 28px;
+    height: 10px;
   }
 
-  .pipe li:nth-child(n + 4)[data-state='current'] .pipe-label {
-    right: 0;
-    left: auto;
+  .pipe-fill {
+    clip-path: inset(0 0 100% 0);
+  }
+
+  .pipe li[data-state='current'] .pipe-fill {
+    clip-path: inset(0 0 50% 0);
   }
 
   .side {
@@ -684,16 +743,12 @@ tr[data-state='pending'] td {
     gap: 16px;
   }
 
-  .columns {
-    gap: 16px;
-  }
-
   .card {
-    padding: 20px 16px;
+    padding: 20px;
   }
 
   .items-head {
-    padding: 20px 16px 12px;
+    padding: 20px 20px 12px;
   }
 
   table,
@@ -710,13 +765,8 @@ tr[data-state='pending'] td {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 12px 8px;
-    padding: 16px;
+    padding: 20px;
     border-top: 1px solid var(--line);
-  }
-
-  tr[data-state='unavailable'],
-  tr[data-state='pending'] {
-    background: #f7f9f8;
   }
 
   td,
@@ -729,8 +779,8 @@ tr[data-state='pending'] td {
 
   td.cell-id {
     position: absolute;
-    top: 16px;
-    right: 16px;
+    top: 20px;
+    right: 20px;
     font-size: 0;
   }
 

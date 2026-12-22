@@ -2,6 +2,7 @@ import { formatMoney, positions } from '../domain/format'
 import type { summarize } from '../domain/order'
 import type { PaymentState, Stage } from '../domain/stages'
 import type { OrderView } from '../domain/view'
+import { InvoiceLink } from './InvoiceLink'
 
 interface Props {
   stage: Stage
@@ -46,16 +47,7 @@ export function TotalCard({ stage, summary, invoice }: Props) {
 
       {invoice && (
         <div className="invoice">
-          <a
-            className={stage.payment === 'due' ? 'button primary' : 'button'}
-            href={invoice.url}
-            download={`schet-${invoice.number}.pdf`}
-          >
-            <svg viewBox="0 0 20 20" aria-hidden="true">
-              <path d="M10 3v9m0 0 4-4m-4 4L6 8M4 16h12" />
-            </svg>
-            Скачать счёт, PDF
-          </a>
+          <InvoiceLink invoice={invoice} />
           <p className="note">
             № {invoice.number}, {positions(summary.matched)}. Счёт учебный, оплачивать его по-настоящему нельзя.
           </p>
